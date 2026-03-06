@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>꼬마 천재 테스트 🌟</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:#FF6B9D; --purple:#C084FC; --yellow:#FDE68A;
+    --green:#6EE7B7; --blue:#93C5FD; --orange:#FCA5A5;
+    --white:#FFFEF7; --dark:#3B1F6E;
+    --bg1:#FFF0F8; --bg2:#F0F8FF;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { font-size:18px; }
+  body {
+    font-family:'Jua',cursive;
+    background: radial-gradient(ellipse at top, #FFE4F8 0%, #E0F0FF 50%, #E8FFE8 100%);
+    min-height:100vh; overflow-x:hidden;
+  }
+
+  /* Floating decorations */
+  .deco { position:fixed; pointer-events:none; z-index:0; font-size:32px; animation:floatDeco ease-in-out infinite; opacity:0.35; }
+  @keyframes floatDeco {
+    0%,100% { transform:translateY(0) rotate(-5deg); }
+    50%      { transform:translateY(-18px) rotate(5deg); }
+  }
+
+  #app {
+    position:relative; z-index:1;
+    max-width:600px; margin:0 auto; padding:16px;
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+
+  .card {
+    background:var(--white);
+    border-radius:40px;
+    padding:32px 28px;
+    width:100%;
+    box-shadow: 0 10px 0 #E9D5FF, 0 20px 50px rgba(100,60,180,0.10);
+    border:4px solid #E9D5FF;
+    animation:popIn 0.45s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes popIn { from{opacity:0;transform:scale(0.75) translateY(24px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  @keyframes wiggle { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+  @keyframes bop    { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-10px) scale(1.08)} }
+
+  /* ── Progress ── */
+  .progress-wrap { margin-bottom:22px; }
+  .prog-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .prog-label { font-size:0.75rem; color:#AAA; }
+  .stars-row  { display:flex; gap:4px; }
+  .star-pip   { font-size:18px; transition:all 0.3s ease; }
+  .progress-bar { height:16px; background:#F3E8FF; border-radius:99px; overflow:hidden; border:2px solid #E9D5FF; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,#F9A8D4,#C084FC,#93C5FD); border-radius:99px; transition:width 0.6s cubic-bezier(.34,1.56,.64,1); }
+
+  /* ── Category badge ── */
+  .badge {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 18px; border-radius:99px; font-size:0.78rem; color:white;
+    margin-bottom:14px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.12);
+  }
+  .badge-언어  { background:linear-gradient(135deg,#F9A8D4,#F472B6); }
+  .badge-관찰  { background:linear-gradient(135deg,#93C5FD,#60A5FA); }
+  .badge-기억  { background:linear-gradient(135deg,#6EE7B7,#34D399); }
+  .badge-천재  { background:linear-gradient(135deg,#FDE68A,#F59E0B); animation:shinePulse 1.2s ease infinite alternate; }
+  @keyframes shinePulse { from{box-shadow:0 0 6px #FDE68A} to{box-shadow:0 0 20px #F59E0B,0 0 40px #FDE68A} }
+
+  /* ── Question ── */
+  .q-emoji { font-size:52px; text-align:center; margin-bottom:10px; animation:bop 1.2s ease infinite; display:block; }
+  .q-text  { font-size:1.28rem; color:var(--dark); line-height:1.65; text-align:center; margin-bottom:6px; white-space:pre-line; }
+  .q-hint  { font-size:0.78rem; color:#BBA; text-align:center; margin-bottom:18px; }
+
+  /* ── Visual box ── */
+  .vis-box {
+    background:linear-gradient(135deg,#FFF0FB,#F0F8FF);
+    border-radius:24px; padding:18px 12px; text-align:center;
+    margin-bottom:18px; border:2.5px dashed #D8B4FE;
+  }
+  .vis-box .items { font-size:2.2rem; letter-spacing:8px; line-height:1.5; }
+  .matrix-grid { display:grid; gap:8px; justify-content:center; margin:0 auto; }
+  .m-cell {
+    width:66px; height:66px; background:white; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; border:2.5px solid #E9D5FF;
+    box-shadow:0 3px 0 #DDD6FE;
+  }
+  .m-cell.blank { background:linear-gradient(135deg,#FEF3C7,#FFF9E6); border:2.5px dashed #FCD34D; color:#F59E0B; font-size:1.4rem; }
+
+  /* ── Options ── */
+  .options { display:grid; gap:10px; margin-top:4px; }
+  .options.two { grid-template-columns:1fr 1fr; }
+
+  .opt-btn {
+    background:white; border:3px solid #E9D5FF;
+    border-radius:20px; padding:14px 16px;
+    font-family:'Jua',cursive; font-size:1.1rem; color:var(--dark);
+    cursor:pointer; transition:all 0.2s cubic-bezier(.34,1.56,.64,1);
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 4px 0 #DDD6FE;
+    line-height:1.3;
+  }
+  .opt-btn:hover:not(:disabled) { transform:translateY(-4px) scale(1.03); box-shadow:0 8px 0 #C4B5FD; border-color:#C084FC; }
+  .opt-btn:active:not(:disabled){ transform:translateY(1px); box-shadow:0 1px 0 #DDD6FE; }
+  .opt-btn.correct { background:linear-gradient(135deg,#D1FAE5,#A7F3D0); border-color:#34D399; box-shadow:0 4px 0 #6EE7B7; animation:correctBounce 0.5s cubic-bezier(.34,1.56,.64,1); }
+  .opt-btn.wrong   { background:linear-gradient(135deg,#FFE4E6,#FECDD3); border-color:#FCA5A5; animation:shake 0.4s ease; }
+  .opt-btn:disabled{ cursor:default; }
+  .opt-num { width:32px; height:32px; border-radius:10px; background:linear-gradient(135deg,#C084FC,#F9A8D4); display:flex; align-items:center; justify-content:center; color:white; font-size:0.85rem; flex-shrink:0; }
+  .opt-btn.correct .opt-num { background:#34D399; }
+  .opt-btn.wrong   .opt-num { background:#FB7185; }
+
+  @keyframes correctBounce { 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+
+  /* ── Feedback ── */
+  .feedback { margin-top:14px; padding:14px 16px; border-radius:18px; font-size:1rem; line-height:1.6; display:none; text-align:center; }
+  .feedback.show{ display:block; animation:popIn 0.3s ease; }
+  .feedback.ok  { background:#D1FAE5; color:#065F46; }
+  .feedback.bad { background:#FFE4E6; color:#9F1239; }
+
+  /* ── Next button ── */
+  .next-btn {
+    margin-top:18px; width:100%; padding:18px;
+    background:linear-gradient(135deg,#C084FC,#F9A8D4);
+    border:none; border-radius:22px; color:white;
+    font-family:'Jua',cursive; font-size:1.2rem;
+    cursor:pointer; box-shadow:0 6px 0 #A855F7;
+    transition:all 0.2s ease; display:none;
+  }
+  .next-btn.show{ display:block; animation:popIn 0.35s 0.15s ease both; }
+  .next-btn:hover{ transform:translateY(-4px); box-shadow:0 10px 0 #A855F7; }
+  .next-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 #A855F7; }
+
+  /* ── Genius zone alert ── */
+  .genius-alert {
+    background:linear-gradient(135deg,#FEF9C3,#FEF3C7);
+    border:3px solid #FDE68A; border-radius:20px;
+    padding:14px 16px; margin-bottom:16px;
+    text-align:center; font-size:0.9rem; color:#92400E;
+    animation:popIn 0.4s ease;
+  }
+  .genius-alert .big { font-size:1.6rem; display:block; margin-bottom:4px; }
+
+  /* ── Intro ── */
+  .intro { text-align:center; }
+  .title-emoji { font-size:60px; display:block; animation:bop 1.4s ease infinite; margin-bottom:12px; }
+  .title-h1 { font-size:1.9rem; color:var(--dark); line-height:1.3; margin-bottom:8px; }
+  .title-h1 span { color:var(--pink); }
+  .title-sub { font-size:0.85rem; color:#AAA; margin-bottom:22px; }
+
+  .cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; text-align:left; }
+  .cat-card { border-radius:20px; padding:14px; border:2.5px solid; }
+  .cat-card.c1 { background:#FFF0F8; border-color:#FBCFE8; }
+  .cat-card.c2 { background:#F0F8FF; border-color:#BFDBFE; }
+  .cat-card.c3 { background:#F0FFF4; border-color:#A7F3D0; }
+  .cat-card.c4 { background:#FFFBEB; border-color:#FDE68A; grid-column:span 2; }
+  .cat-icon  { font-size:1.6rem; }
+  .cat-name  { font-size:0.9rem; color:var(--dark); margin-top:4px; }
+  .cat-desc  { font-size:0.72rem; color:#999; margin-top:2px; }
+  .cat-card.c4 .cat-desc { color:#92400E; }
+
+  .start-btn {
+    width:100%; padding:20px;
+    background:linear-gradient(135deg,#C084FC,#F9A8D4,#FCA5A5);
+    border:none; border-radius:24px; color:white;
+    font-family:'Jua',cursive; font-size:1.4rem;
+    cursor:pointer; box-shadow:0 7px 0 #A855F7;
+    transition:all 0.2s ease;
+    animation:wiggle 2s ease infinite;
+  }
+  .start-btn:hover{ transform:translateY(-5px) scale(1.02); box-shadow:0 12px 0 #A855F7; animation:none; }
+
+  /* ── Result ── */
+  .result-wrap { text-align:center; }
+  .result-animal { font-size:80px; display:block; animation:bop 1s ease infinite; margin-bottom:4px; }
+  .iq-ring {
+    width:150px; height:150px; border-radius:50%;
+    background:conic-gradient(#C084FC 0%, #F9A8D4 35%, #FDE68A 70%, #6EE7B7 100%);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 16px; box-shadow:0 8px 30px rgba(192,132,252,0.4);
+    animation:spin-in 1s cubic-bezier(.34,1.56,.64,1);
+  }
+  .iq-ring.gold {
+    background:conic-gradient(#F59E0B 0%,#FDE68A 30%,#F59E0B 60%,#FCD34D 100%);
+    box-shadow:0 8px 40px rgba(245,158,11,0.5);
+  }
+  @keyframes spin-in{ from{transform:scale(0) rotate(-180deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+  .iq-inner { width:122px; height:122px; border-radius:50%; background:var(--white); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .iq-num   { font-size:2.8rem; color:var(--dark); line-height:1; }
+  .iq-lbl   { font-size:0.72rem; color:#AAA; }
+  .result-title { font-size:1.6rem; color:var(--dark); margin-bottom:6px; }
+  .result-desc  { font-size:0.9rem; color:#666; line-height:1.7; margin-bottom:16px; }
+
+  .genius-bonus { background:linear-gradient(135deg,#FEF9C3,#FEF3C7); border:2.5px solid #FDE68A; border-radius:18px; padding:12px; margin-bottom:16px; font-size:0.9rem; color:#92400E; }
+
+  .sub-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .sub-item { background:#F8F4FF; border-radius:18px; padding:12px 14px; border:2px solid #E9D5FF; }
+  .sub-item.g { background:linear-gradient(135deg,#FFFBEB,#FEF9C3); border-color:#FDE68A; }
+  .sub-name { font-size:0.72rem; color:#AAA; margin-bottom:4px; }
+  .sub-val  { font-size:1.3rem; color:var(--dark); }
+  .sub-bar  { height:8px; background:#EEE; border-radius:99px; margin-top:6px; overflow:hidden; }
+  .sub-fill { height:100%; border-radius:99px; transition:width 1s 0.4s ease; }
+
+  .again-btn { width:100%; padding:16px; background:var(--white); border:3px solid #E9D5FF; border-radius:20px; color:var(--dark); font-family:'Jua',cursive; font-size:1.1rem; cursor:pointer; box-shadow:0 4px 0 #DDD6FE; transition:all 0.2s ease; }
+  .again-btn:hover{ transform:translateY(-3px); }
+
+  /* ── Particles ── */
+  #particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; }
+</style>
+</head>
+<body>
+
+<!-- Floating decorations -->
+<div class="deco" style="top:8%;left:4%;animation-duration:3.5s;animation-delay:0s">🌈</div>
+<div class="deco" style="top:15%;right:6%;animation-duration:4s;animation-delay:0.8s">⭐</div>
+<div class="deco" style="top:75%;left:3%;animation-duration:3.2s;animation-delay:1.5s">🦋</div>
+<div class="deco" style="top:80%;right:5%;animation-duration:4.5s;animation-delay:0.3s">🌸</div>
+<div class="deco" style="top:45%;left:2%;animation-duration:3.8s;animation-delay:2s">🍭</div>
+
+<div id="particles"></div>
+<div id="app"><div class="card" id="card"></div></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// QUESTIONS  (5~7세 맞춤)
+// ═══════════════════════════════════════════════════
+const Q = [
+
+  // ── 언어/개념 ──────────────────────────────────
+  {
+    cat:'언어', icon:'📚', type:'verbal',
+    emoji:'🍎🍌🍊',
+    q:'사과, 바나나, 귤은\n모두 무엇일까요?',
+    hint:'먹을 수 있는 달콤한 것들이에요!',
+    vis:null,
+    opts:['과일 🍓','동물 🐶','꽃 🌸','장난감 🧸'], ans:0,
+    ok:'맞아요! 🎉 모두 달콤한 과일이에요!'
+  },
+  {
+    cat:'언어', icon:'📚', type:'verbal',
+    emoji:'🌧️',
+    q:'비가 올 때\n무엇을 쓸까요?',
+    hint:'빗방울을 막아줘요!',
+    vis:null,
+    opts:['우산 ☂️','장갑 🧤','모자 🎩','선글라스 😎'], ans:0,
+    ok:'맞아요! ☂️ 비가 오면 우산을 써요!'
+  },
+  {
+    cat:'언어', icon:'📚', type:'verbal',
+    emoji:'😴',
+    q:'피곤할 때\n우리는 무엇을 할까요?',
+    hint:'눈을 감고 쉬어요!',
+    vis:null,
+    opts:['잠을 자요 😴','밥을 먹어요 🍚','뛰어놀아요 🏃','노래해요 🎵'], ans:0,
+    ok:'잘 했어요! 😴 피곤하면 잠을 자야 해요!'
+  },
+  {
+    cat:'언어', icon:'📚', type:'verbal',
+    emoji:'🐶🐱🐰',
+    q:'강아지, 고양이, 토끼는\n모두 무엇일까요?',
+    hint:'우리 집에서 키울 수 있어요!',
+    vis:null,
+    opts:['동물 🐾','과일 🍓','꽃 🌸','자동차 🚗'], ans:0,
+    ok:'완벽해요! 🐾 모두 귀여운 동물이에요!'
+  },
+
+  // ── 관찰/패턴 ──────────────────────────────────
+  {
+    cat:'관찰', icon:'👀', type:'pattern',
+    emoji:'🔍',
+    q:'규칙을 찾아봐요!\n다음에 올 것은?',
+    hint:'같은 것이 반복돼요!',
+    vis:{ type:'seq', items:['🌙','⭐','🌙','⭐','❓'] },
+    opts:['🌙 달','⭐ 별','☀️ 해','🌈 무지개'], ans:1,
+    ok:'훌륭해요! ⭐ 달-별이 번갈아 나와요!'
+  },
+  {
+    cat:'관찰', icon:'👀', type:'pattern',
+    emoji:'🔍',
+    q:'하나가 달라요!\n다른 것을 찾아봐요!',
+    hint:'하나가 나머지와 달라요!',
+    vis:{ type:'oddone', items:['🍎','🍎','🍌','🍎'] },
+    opts:['첫 번째 🍎','두 번째 🍎','세 번째 🍌','네 번째 🍎'], ans:2,
+    ok:'눈이 좋네요! 🍌 세 번째만 바나나예요!'
+  },
+  {
+    cat:'관찰', icon:'👀', type:'pattern',
+    emoji:'🎨',
+    q:'색깔 순서의 빈칸은?',
+    hint:'색이 순서대로 나와요!',
+    vis:{ type:'seq', items:['🔴','🟡','🔵','🔴','🟡','❓'] },
+    opts:['🔴 빨강','🟡 노랑','🔵 파랑','🟢 초록'], ans:2,
+    ok:'색깔 천재! 🔵 빨-노-파가 반복돼요!'
+  },
+  {
+    cat:'관찰', icon:'👀', type:'pattern',
+    emoji:'🔢',
+    q:'숫자 패턴에서 빈칸은?',
+    hint:'숫자가 하나씩 커져요!',
+    vis:{ type:'seq', items:['1','2','3','4','❓'] },
+    opts:['3','4','5','6'], ans:2,
+    ok:'수학 천재! 5️⃣ 1-2-3-4 다음은 5예요!'
+  },
+
+  // ── 기억 ──────────────────────────────────────
+  {
+    cat:'기억', icon:'🧠', type:'memory',
+    emoji:'🐾',
+    q:'순서대로 기억해요!\n🐶 → 🐱 → 🐰\n가운데 동물은 뭐예요?',
+    hint:'두 번째 동물을 기억해봐요!',
+    vis:null,
+    opts:['🐶 강아지','🐱 고양이','🐰 토끼','🐻 곰'], ans:1,
+    ok:'기억력 짱! 🐱 가운데는 고양이예요!'
+  },
+  {
+    cat:'기억', icon:'🧠', type:'memory',
+    emoji:'🍭',
+    q:'사탕 2개 + 사탕 3개 =\n사탕이 몇 개?',
+    hint:'손가락을 써서 세어봐요!',
+    vis:{ type:'seq', items:['🍭🍭','➕','🍭🍭🍭','=','❓'] },
+    opts:['4개','5개','6개','3개'], ans:1,
+    ok:'수학 왕! 🍭 2+3=5개예요!'
+  },
+
+  // ══════════════════════════════════════════════
+  // 🌟 천재 도전 구역 (5~7세 맞춤, 조금 어려움)
+  // ══════════════════════════════════════════════
+  {
+    cat:'천재 도전 🌟', icon:'🌟', type:'genius', genius:true,
+    emoji:'🤔',
+    q:'규칙을 찾아봐요!\n🐔🥚🐔🥚🐔 다음에는?',
+    hint:'닭과 달걀이 번갈아 나와요!',
+    vis:{ type:'seq', items:['🐔','🥚','🐔','🥚','🐔','❓'] },
+    opts:['🐔 닭','🥚 달걀','🐣 병아리','🌟 별'], ans:1,
+    ok:'천재! 🥚 닭-달걀이 반복되니까 다음은 달걀이에요!'
+  },
+  {
+    cat:'천재 도전 🌟', icon:'🌟', type:'genius', genius:true,
+    emoji:'🌈',
+    q:'빈칸에 들어갈\n모양은 무엇일까요?',
+    hint:'가로와 세로 규칙을 둘 다 봐요!',
+    vis:{ type:'matrix', cols:3, cells:['🔴','🔵','🔴','🔵','🔴','🔵','🔴','🔵','❓'] },
+    opts:['🔴 빨강','🔵 파랑','🟡 노랑','🟢 초록'], ans:0,
+    ok:'대단해요! 🔴 규칙은 빨-파-빨-파예요! 꼼꼼히 봤네요!'
+  },
+  {
+    cat:'천재 도전 🌟', icon:'🌟', type:'genius', genius:true,
+    emoji:'🍪',
+    q:'쿠키가 처음에 8개 있었어요.\n친구에게 3개를 줬어요.\n남은 쿠키는 몇 개?',
+    hint:'8에서 3을 빼봐요!',
+    vis:null,
+    opts:['4개','5개','6개','7개'], ans:1,
+    ok:'와, 뺄셈 천재! 🍪 8-3=5개 남았어요!'
+  },
+  {
+    cat:'천재 도전 🌟', icon:'🌟', type:'genius', genius:true,
+    emoji:'🌅',
+    q:'아침에 일어나면\n제일 먼저 하는 것은\n무엇이 맞을까요?',
+    hint:'눈을 뜨면 제일 먼저 뭘 해야 깨끗해질까요?',
+    vis:null,
+    opts:['세수해요 🚿','잠을 자요 😴','학교 가요 🏫','밥을 먹어요 🍚'], ans:0,
+    ok:'맞아요! 🚿 아침에 일어나면 먼저 세수해요!'
+  },
+  {
+    cat:'천재 도전 🌟', icon:'🌟', type:'genius', genius:true,
+    emoji:'🔢',
+    q:'2, 4, 6, 8 다음에\n올 숫자는?',
+    hint:'숫자가 몇씩 커지는지 봐요!',
+    vis:{ type:'seq', items:['2','4','6','8','❓'] },
+    opts:['9','10','11','12'], ans:1,
+    ok:'수학 천재! 🔟 2씩 커지니까 다음은 10이에요! (짝수예요!)'
+  },
+  {
+    cat:'천재 도전 🌟', icon:'🌟', type:'genius', genius:true,
+    emoji:'🪞',
+    q:'내가 손을 들면\n거울 속 나는\n어떻게 할까요?',
+    hint:'거울은 내 모습을 그대로 보여줘요!',
+    vis:null,
+    opts:['손을 내려요','손을 들어요 🙋','눈을 감아요','웃어요 😊'], ans:1,
+    ok:'생각을 잘 했어요! 🪞 거울은 내 모습을 똑같이 보여줘요!'
+  },
+];
+
+// ═══════════════════════════════════════════════
+// State
+// ═══════════════════════════════════════════════
+const TYPES   = ['verbal','pattern','memory','genius'];
+const T_LABEL = { verbal:'언어', pattern:'관찰', memory:'기억', genius:'천재 도전 🌟' };
+const T_COLOR = { verbal:'#F9A8D4', pattern:'#93C5FD', memory:'#6EE7B7', genius:'#FDE68A' };
+const FIRST_GENIUS = Q.findIndex(q=>q.genius);
+
+let cur=0, scores={}, maxS={}, answered=false, startT=0;
+
+// ═══════════════════════════════════════════════
+// Helpers
+// ═══════════════════════════════════════════════
+function renderVis(v) {
+  if(!v) return '';
+  if(v.type==='seq'||v.type==='numbers') {
+    return `<div class="vis-box"><div class="items">${v.items.join('  ')}</div></div>`;
+  }
+  if(v.type==='oddone') {
+    return `<div class="vis-box"><div class="items">${v.items.join('  ')}</div></div>`;
+  }
+  if(v.type==='matrix') {
+    const cells=v.cells.map(c=>`<div class="m-cell ${c==='❓'?'blank':''}">${c}</div>`).join('');
+    return `<div class="vis-box"><div class="matrix-grid" style="grid-template-columns:repeat(${v.cols},66px)">${cells}</div></div>`;
+  }
+  return '';
+}
+
+function badgeClass(cat) {
+  if(cat.includes('언어')) return 'badge-언어';
+  if(cat.includes('관찰')) return 'badge-관찰';
+  if(cat.includes('기억')) return 'badge-기억';
+  return 'badge-천재';
+}
+
+// ═══════════════════════════════════════════════
+// Screens
+// ═══════════════════════════════════════════════
+function showIntro() {
+  const card=document.getElementById('card');
+  card.className='card';
+  card.innerHTML=`
+    <div class="intro">
+      <span class="title-emoji">🧠</span>
+      <h1 class="title-h1">꼬마 <span>천재</span> 테스트!</h1>
+      <p class="title-sub">5~7살 친구들을 위한 특별한 테스트예요 ✨</p>
+      <div class="cat-grid">
+        <div class="cat-card c1"><div class="cat-icon">📚</div><div class="cat-name">말하기</div><div class="cat-desc">단어와 뜻 알기</div></div>
+        <div class="cat-card c2"><div class="cat-icon">👀</div><div class="cat-name">관찰하기</div><div class="cat-desc">규칙과 패턴 찾기</div></div>
+        <div class="cat-card c3"><div class="cat-icon">🧠</div><div class="cat-name">기억하기</div><div class="cat-desc">기억하고 세기</div></div>
+        <div class="cat-card c4">
+          <div class="cat-icon">🌟</div>
+          <div class="cat-name">천재 도전 구역! (6문제)</div>
+          <div class="cat-desc">조금 어려운 문제예요. 맞히면 IQ 보너스 점수를 받아요! 🎁</div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem;color:#BBB;margin-bottom:16px">총 ${Q.length}문제 · 천천히 잘 읽어봐요!</p>
+      <button class="start-btn" onclick="startTest()">🚀 시작!!</button>
+    </div>`;
+}
+
+function startTest() {
+  cur=0; scores={}; maxS={};
+  TYPES.forEach(t=>{scores[t]=0;maxS[t]=0;});
+  Q.forEach(q=>{maxS[q.type]++;});
+  showQ();
+}
+
+function showQ() {
+  if(cur>=Q.length){showResult();return;}
+  answered=false; startT=Date.now();
+  const q=Q[cur];
+  const g=!!q.genius;
+  const pct=(cur/Q.length*100).toFixed(0);
+  const letters=['①','②','③','④'];
+  const twoCol=q.opts.every(o=>o.length<=10);
+  const showAlert=g&&cur===FIRST_GENIUS;
+  const starsHTML=Q.map((_,i)=>`<span class="star-pip">${i<cur?'⭐':'☆'}</span>`).join('');
+
+  const card=document.getElementById('card');
+  card.className='card';
+  card.style.animation='none'; card.offsetHeight;
+  card.style.animation='popIn 0.4s cubic-bezier(.34,1.56,.64,1) both';
+
+  card.innerHTML=`
+    <div class="progress-wrap">
+      <div class="prog-top">
+        <span class="prog-label">${cur+1} / ${Q.length} 문제</span>
+        <div class="stars-row">${starsHTML}</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+
+    ${showAlert?`<div class="genius-alert"><span class="big">🌟</span>지금부터 <b>천재 도전 구역</b>이에요!<br>조금 어렵지만 잘 생각해봐요 💪<br>맞히면 <b>IQ 보너스</b>를 받아요!</div>`:''}
+
+    <div class="badge ${badgeClass(q.cat)}">${q.icon} ${q.cat}</div>
+    <span class="q-emoji">${q.emoji}</span>
+    <div class="q-text">${q.q}</div>
+    <div class="q-hint">💡 ${q.hint}</div>
+
+    ${renderVis(q.vis)}
+
+    <div class="options ${twoCol?'two':''}" id="opts">
+      ${q.opts.map((o,i)=>`
+        <button class="opt-btn" onclick="pick(${i})" id="o${i}">
+          <span class="opt-num">${letters[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+
+    <div class="feedback" id="fb"></div>
+    <button class="next-btn" id="nb" onclick="nextQ()">
+      ${cur+1<Q.length?'다음 문제 👉':'결과 보기 🎉'}
+    </button>`;
+}
+
+function pick(idx) {
+  if(answered) return;
+  answered=true;
+  const q=Q[cur];
+  const ok=idx===q.ans;
+  if(ok){ const b=(Date.now()-startT)<4000&&q.type==='pattern'?1.1:1; scores[q.type]=(scores[q.type]||0)+b; }
+  document.querySelectorAll('.opt-btn').forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===q.ans) btn.classList.add('correct');
+    else if(i===idx&&!ok) btn.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'ok':'bad');
+  fb.innerHTML=ok
+    ? `✅ ${q.ok}`
+    : `❌ 아쉬워요! 정답은 <b>${q.opts[q.ans]}</b>이에요!\n${q.ok}`;
+  document.getElementById('nb').classList.add('show');
+}
+
+function nextQ(){ cur++; showQ(); }
+
+// ═══════════════════════════════════════════════
+// Result
+// ═══════════════════════════════════════════════
+function showResult() {
+  const sub={};
+  TYPES.forEach(t=>{const r=maxS[t]>0?(scores[t]||0)/maxS[t]:0; sub[t]=Math.round(7+r*12);});
+  const normAvg=['verbal','pattern','memory'].reduce((s,t)=>s+sub[t],0)/3;
+  const baseIQ=Math.round(100+(normAvg-13)*15/3);
+  const gRatio=maxS['genius']>0?(scores['genius']||0)/maxS['genius']:0;
+  const gBonus=Math.round(gRatio*22);
+  const iq=Math.min(160,Math.max(70,baseIQ+gBonus));
+  const gOk=Math.round(gRatio*maxS['genius']);
+  const gTot=maxS['genius'];
+
+  let animal,title,desc,ringClass;
+  if(iq>=145)      {animal='🦁';title='사자왕 천재!';desc='정말 믿기 힘든 점수예요!\n천재 문제를 거의 다 맞혔어요! 대단해요!';ringClass='gold';}
+  else if(iq>=130) {animal='🦊';title='여우 천재!';desc='천재 문제도 잘 풀었어요!\n머리를 정말 잘 쓰는구나!';ringClass='gold';}
+  else if(iq>=115) {animal='🐬';title='돌고래 영리해!';desc='평균보다 훨씬 똑똑해요!\n규칙도 잘 찾고 기억력도 좋아요!';ringClass='';}
+  else if(iq>=100) {animal='🐨';title='코알라 잘했어!';desc='평균적으로 잘 했어요!\n계속 연습하면 더 좋아질 거예요!';ringClass='';}
+  else             {animal='🐣';title='병아리 화이팅!';desc='처음이라 어려웠죠?\n연습하면 분명 더 잘할 수 있어요!';ringClass='';}
+
+  const card=document.getElementById('card');
+  card.className='card';
+  card.style.animation='none'; card.offsetHeight;
+  card.style.animation='popIn 0.5s cubic-bezier(.34,1.56,.64,1) both';
+
+  card.innerHTML=`
+    <div class="result-wrap">
+      <span class="result-animal">${animal}</span>
+      <div class="iq-ring ${ringClass}">
+        <div class="iq-inner"><div class="iq-num">${iq}</div><div class="iq-lbl">IQ 점수</div></div>
+      </div>
+      <div class="result-title">${title}</div>
+      <div class="result-desc">${desc}</div>
+    </div>
+
+    ${gBonus>0
+      ? `<div class="genius-bonus">🌟 천재 도전 ${gTot}개 중 <b>${gOk}개</b> 정답!<br>IQ 보너스 +${gBonus}점 획득! 🎁</div>`
+      : gTot>0
+      ? `<div class="genius-bonus">🌟 천재 도전 ${gTot}개 중 <b>${gOk}개</b> 정답<br>더 많이 맞히면 IQ 보너스를 받아요! 💪</div>`
+      : ''}
+
+    <div class="sub-grid">
+      ${TYPES.map(t=>`
+        <div class="sub-item ${t==='genius'?'g':''}">
+          <div class="sub-name">${T_LABEL[t]}</div>
+          <div class="sub-val">${sub[t]}<span style="font-size:0.7rem;color:#CCC"> /19</span></div>
+          <div class="sub-bar"><div class="sub-fill" style="width:${sub[t]/19*100}%;background:${T_COLOR[t]}"></div></div>
+        </div>`).join('')}
+    </div>
+
+    <button class="again-btn" onclick="showIntro()">🔄 다시 해볼래요!</button>`;
+
+  setTimeout(()=>{
+    document.querySelectorAll('.sub-fill').forEach(el=>{
+      const w=el.style.width; el.style.width='0%';
+      requestAnimationFrame(()=>{el.style.width=w;});
+    });
+  },100);
+
+  burst(iq>=130);
+}
+
+// ═══════════════════════════════════════════════
+// Confetti
+// ═══════════════════════════════════════════════
+function burst(big) {
+  const c=document.getElementById('particles');
+  const base=['🌟','⭐','🎉','🎊','✨','💫'];
+  const ex=big?['🏆','👑','🌈','🍭','🎀']:[];
+  const all=[...base,...ex];
+  const n=big?45:22;
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const s=document.createElement('div');
+      s.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-40px;font-size:${22+Math.random()*22}px;pointer-events:none;transition:transform ${1.2+Math.random()*1.8}s ease,opacity ${1.5+Math.random()*0.8}s ease;`;
+      s.textContent=all[Math.floor(Math.random()*all.length)];
+      c.appendChild(s);
+      requestAnimationFrame(()=>{
+        s.style.transform=`translateY(${window.innerHeight+60}px) rotate(${Math.random()*360}deg)`;
+        s.style.opacity='0';
+      });
+      setTimeout(()=>s.remove(),3200);
+    },i*55);
+  }
+}
+
+// ── Init ──────────────────────────────────────
+showIntro();
+</script>
+</body>
+</html>
