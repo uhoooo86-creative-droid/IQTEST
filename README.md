@@ -1,0 +1,2 @@
+# IQTEST
+test for kids
