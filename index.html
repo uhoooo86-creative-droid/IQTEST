@@ -207,6 +207,19 @@
   .again-btn { width:100%; padding:16px; background:var(--white); border:3px solid #E9D5FF; border-radius:20px; color:var(--dark); font-family:'Jua',cursive; font-size:1.1rem; cursor:pointer; box-shadow:0 4px 0 #DDD6FE; transition:all 0.2s ease; }
   .again-btn:hover{ transform:translateY(-3px); }
 
+  .share-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .share-btn { padding:15px 10px; border:none; border-radius:20px; font-family:'Jua',cursive; font-size:1rem; cursor:pointer; transition:all 0.2s cubic-bezier(.34,1.56,.64,1); display:flex; flex-direction:column; align-items:center; gap:4px; line-height:1.3; }
+  .share-btn .btn-icon { font-size:1.6rem; }
+  .share-btn.copy-btn { background:linear-gradient(135deg,#C084FC,#F9A8D4); color:white; box-shadow:0 5px 0 #A855F7; }
+  .share-btn.copy-btn:hover  { transform:translateY(-4px); box-shadow:0 9px 0 #A855F7; }
+  .share-btn.copy-btn:active { transform:translateY(1px);  box-shadow:0 2px 0 #A855F7; }
+  .share-btn.rec-btn { background:linear-gradient(135deg,#FDE68A,#FCA5A5); color:#7C2D12; box-shadow:0 5px 0 #F59E0B; }
+  .share-btn.rec-btn:hover  { transform:translateY(-4px); box-shadow:0 9px 0 #F59E0B; }
+  .share-btn.rec-btn:active { transform:translateY(1px);  box-shadow:0 2px 0 #F59E0B; }
+
+  .toast { position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px); background:#3B1F6E; color:white; padding:12px 24px; border-radius:99px; font-family:'Jua',cursive; font-size:0.95rem; opacity:0; transition:all 0.3s ease; pointer-events:none; white-space:nowrap; z-index:9999; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
   /* ── Particles ── */
   #particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; }
 </style>
@@ -221,6 +234,7 @@
 <div class="deco" style="top:45%;left:2%;animation-duration:3.8s;animation-delay:2s">🍭</div>
 
 <div id="particles"></div>
+<div class="toast" id="toast"></div>
 <div id="app"><div class="card" id="card"></div></div>
 
 <script>
@@ -571,6 +585,14 @@ function showResult() {
         </div>`).join('')}
     </div>
 
+    <div class="share-row">
+      <button class="share-btn copy-btn" onclick="shareResult(${iq},'${animal}','${title}')">
+        <span class="btn-icon">📸</span>결과 공유하기
+      </button>
+      <button class="share-btn rec-btn" onclick="recommend()">
+        <span class="btn-icon">💌</span>친구에게 추천
+      </button>
+    </div>
     <button class="again-btn" onclick="showIntro()">🔄 다시 해볼래요!</button>`;
 
   setTimeout(()=>{
@@ -604,6 +626,78 @@ function burst(big) {
       });
       setTimeout(()=>s.remove(),3200);
     },i*55);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// Share & Recommend
+// ═══════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function shareResult(iq, animal, title) {
+  const text = `🧠 꼬마 천재 테스트 결과 🧠\n\n${animal} ${title}\nIQ 점수: ${iq}점\n\n우리 아이도 천재일지 몰라요! ✨\n👉 지금 바로 테스트 해보세요!`;
+  if (navigator.share) {
+    navigator.share({ title: '꼬마 천재 테스트 결과', text })
+      .catch(() => copyToClipboard(text));
+  } else {
+    copyToClipboard(text);
+  }
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('📋 결과가 복사됐어요! 붙여넣기 해보세요 ✨'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('📋 결과가 복사됐어요! 붙여넣기 해보세요 ✨');
+  } catch(e) {
+    showToast('😅 복사가 안 됐어요. 직접 캡처해봐요!');
+  }
+  document.body.removeChild(ta);
+}
+
+function recommend() {
+  const text = '🌟 우리 아이 천재인지 테스트해봐요!\n꼬마 천재 테스트 - 5~7살 맞춤 두뇌 테스트 🧠\n재미있고 귀여운 문제들로 우리 아이 IQ를 확인해봐요! ✨';
+  if (navigator.share) {
+    navigator.share({ title: '꼬마 천재 테스트', text })
+      .catch(() => copyRecommend(text));
+  } else {
+    copyRecommend(text);
+  }
+}
+
+function copyRecommend(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('💌 추천 문구가 복사됐어요! 친구에게 보내봐요 🎉'))
+      .catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.cssText='position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('💌 추천 문구가 복사됐어요! 친구에게 보내봐요 🎉');
+      });
+  } else {
+    showToast('💌 친구에게 꼬마 천재 테스트를 추천해줘요! 🎉');
   }
 }
 
